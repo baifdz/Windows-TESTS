@@ -392,5 +392,19 @@ Select-String -path c:\users \*.txt -pattern password
 ~~~
 
 
+## Permisos de archivos en carpeta
+~~~powershell
+Get-ChildItem -Path "C:\" -File -Recurse | ForEach-Object {
+  $rutaArchivo = $_.FullName
+  (Get-Acl -Path $rutaArchivo).Access |
+    Select-Object @{Name="Archivo";Expression={$rutaArchivo}}, IdentityReference, FileSystemRights, AccessControlType, IsInherited
+} | Format-Table -AutoSize | Out-String -Width 4096
+~~~
+
+
+## copias de autorrecuperación de Word o respaldos en todo el perfil
+~~~powershell
+Get-ChildItem "C:" -Recurse -Force -ErrorAction SilentlyContinue | Where-Object Name -like "*documento*" | Select-Object FullName, Length, LastWriteTime
+~~~
 
 
