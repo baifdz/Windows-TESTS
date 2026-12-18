@@ -407,4 +407,28 @@ Get-ChildItem -Path "C:\" -File -Recurse | ForEach-Object {
 Get-ChildItem "C:" -Recurse -Force -ErrorAction SilentlyContinue | Where-Object Name -like "*documento*" | Select-Object FullName, Length, LastWriteTime
 ~~~
 
+## Volverse `NT AUTHORITY\SYSTEM` 
+
+1. Revisa el valor actual en el registro:
+~~~powershell
+Get-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters" -Name AutoShareWks -ErrorAction SilentlyContinue
+~~~
+
+2. Habilita ADMIN$ temporalmente y reinicia el servicio LanmanServer:
+~~~powershell
+Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters" -Name AutoShareWks -Value 1
+Restart-Service LanmanServer -Force
+~~~
+
+3. Ejecutar psexec
+~~~powershell
+.\PsExec64.exe -i -s cmd.exe
+~~~
+
+4. Deshabilita ADMIN$ y reiniciar el servicio LanmanServer:
+~~~powershell
+Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters" -Name AutoShareWks -Value 0
+Restart-Service LanmanServer -Force
+~~~
+
 
